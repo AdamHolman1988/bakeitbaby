@@ -64,6 +64,7 @@ jobs:
           php bin/console app:seed:flours --env=test
           php bin/console app:seed:doughs --env=test
           php bin/console app:seed:recipes --env=test
+          php bin/console app:seed:sauces --env=test
 
       - name: Run PHPUnit test suite
         env:

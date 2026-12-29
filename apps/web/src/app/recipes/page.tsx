@@ -8,6 +8,7 @@ import { fetchDoughs } from '@/services/dough-service';
 import { DoughItem } from '@/types/dough';
 import { Search, Plus, Edit2, Trash2, BookOpen, Flame, ChevronDown, ChevronUp, Utensils, ChefHat } from 'lucide-react';
 import Link from 'next/link';
+import { NumberInput } from '@/components/number-input';
 
 const STAGE_KEYS: Record<string, string> = {
   'základ': 'base',
@@ -457,10 +458,11 @@ export default function RecipesPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('recipes.form.bakeTemp')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={600}
                     value={formBakeTemp}
-                    onChange={e => setFormBakeTemp(Number(e.target.value))}
+                    onChange={setFormBakeTemp}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -468,10 +470,11 @@ export default function RecipesPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('recipes.form.bakeSeconds')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={7200}
                     value={formBakeSeconds}
-                    onChange={e => setFormBakeSeconds(Number(e.target.value))}
+                    onChange={setFormBakeSeconds}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -479,10 +482,11 @@ export default function RecipesPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('recipes.form.prepTime')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={1440}
                     value={formPrepTime}
-                    onChange={e => setFormPrepTime(Number(e.target.value))}
+                    onChange={setFormPrepTime}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>

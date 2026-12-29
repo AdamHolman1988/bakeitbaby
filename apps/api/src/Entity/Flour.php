@@ -327,8 +327,11 @@ class Flour
 
     public function getStrengthCategory(): string
     {
-        if ($this->isGlutenFree || $this->wIndex === null) {
+        if ($this->isGlutenFree) {
             return 'gluten_free';
+        }
+        if ($this->wIndex === null) {
+            return 'unknown';
         }
         if ($this->wIndex < 220) {
             return 'weak';

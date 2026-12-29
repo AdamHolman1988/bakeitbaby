@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useAppLocale } from '@/context/locale-context';
 import { useSettings } from '@/context/settings-context';
-import { FlourItem, PRESET_FLOURS } from '@/types/flour';
+import { FlourItem, PRESET_FLOURS, resolvePresetFlourId } from '@/types/flour';
 import { fetchFlours } from '@/services/flour-service';
 import { calculateDough, YeastType, DoughMethod, DoughCalculationResult } from '@/domain/calculator';
 import { Clock, BookmarkPlus } from 'lucide-react';
@@ -17,6 +17,7 @@ import {
   PixelPizzaOvenIcon,
   PixelWoodOvenIcon,
 } from '@/components/pixel-icons';
+import { NumberInput } from '@/components/number-input';
 import Link from 'next/link';
 
 interface StylePreset {
@@ -28,9 +29,13 @@ interface StylePreset {
   sugar: number;
   hoursRoom: number;
   hoursCold: number;
+  /** Ids of PRESET_FLOURS, looked up in the loaded flours with resolvePresetFlourId. */
   defaultFlourId: number;
   method: DoughMethod;
   prefermentPct: number;
+  /** Yeast added to the final dough, fresh-yeast equivalent in % of total flour. */
+  finalYeastPct?: number;
+  yeastType?: YeastType;
   recommendedFlourIds: number[];
 }
 
@@ -47,7 +52,7 @@ const STYLE_PRESETS: StylePreset[] = [
     defaultFlourId: 5, // Caputo Pizzeria
     method: 'direct',
     prefermentPct: 0,
-    recommendedFlourIds: [5, 4, 3], // Caputo Pizzeria, Le 5 Stagioni Napoletana, Babiččina volba (pizza)
+    recommendedFlourIds: [5], // Caputo Pizzeria
   },
   {
     id: 'contemporary',
@@ -61,7 +66,25 @@ const STYLE_PRESETS: StylePreset[] = [
     defaultFlourId: 9, // Caputo Nuvola Super
     method: 'biga',
     prefermentPct: 100,
-    recommendedFlourIds: [9, 6, 7], // Caputo Nuvola Super, Caputo Nuvola, Caputo Cuoco
+    recommendedFlourIds: [9, 6, 7, 14], // Caputo Nuvola Super, Caputo Nuvola, Caputo Cuoco, Pernerka extra silná
+  },
+  {
+    // 1000 g bread flour, 590 g water, 150 g poolish (1:1), 2 g dry yeast, 25 g salt, 40 g olive oil.
+    // Percentages are of the 1075 g total flour, poolish included.
+    id: 'new_york',
+    icon: '🗽',
+    hydration: 61.8,
+    salt: 2.3,
+    oil: 3.7,
+    sugar: 0,
+    hoursRoom: 4,
+    hoursCold: 24,
+    defaultFlourId: 7, // Caputo Cuoco (bread-flour strength, W 300–320)
+    method: 'poolish',
+    prefermentPct: 7,
+    finalYeastPct: 0.564, // 2 g instant dry / 1075 g = 0.186 % dry
+    yeastType: 'instant_dry',
+    recommendedFlourIds: [7, 6, 14], // Caputo Cuoco, Caputo Nuvola, Pernerka extra silná
   },
   {
     id: 'roman_pan',
@@ -72,10 +95,10 @@ const STYLE_PRESETS: StylePreset[] = [
     sugar: 1.0,
     hoursRoom: 4,
     hoursCold: 48,
-    defaultFlourId: 11, // Caputo Manitoba Oro
+    defaultFlourId: 10, // Caputo Manitoba Oro
     method: 'poolish',
     prefermentPct: 30,
-    recommendedFlourIds: [11, 10, 9], // Manitoba Oro, Perteghella Manitoba, Nuvola Super
+    recommendedFlourIds: [10, 13, 9], // Manitoba Oro, Perteghella Manitoba, Nuvola Super
   },
   {
     id: 'gluten_free',
@@ -103,15 +126,18 @@ const STYLE_PRESETS: StylePreset[] = [
     defaultFlourId: 2, // Caputo Classica
     method: 'direct',
     prefermentPct: 0,
-    recommendedFlourIds: [2, 3, 1], // Caputo Classica, Babiččina volba pizza & all-purpose
+    recommendedFlourIds: [2, 14], // Caputo Classica, Pernerka extra silná
   },
 ];
 
 export default function CalculatorPage() {
   const { t, locale } = useAppLocale();
   const { formatTemp, formatWeight } = useSettings();
+  const strengthLabel = (f: FlourItem) =>
+    f.isGlutenFree ? t('calculator.glutenFree') : f.wIndex ? `W ${f.wIndex}` : t('calculator.wUnknown');
   const presetName = (id: string) => t(`calculator.presets.${id}`);
   const [flours, setFlours] = React.useState<FlourItem[]>(PRESET_FLOURS);
+  const floursLoaded = React.useRef(false);
   const [activeStyleId, setActiveStyleId] = React.useState<string>('neapolitan');
 
   // Core Calculator Inputs
@@ -122,6 +148,7 @@ export default function CalculatorPage() {
   const [pizzasCount, setPizzasCount] = React.useState<number>(4);
   const [ballWeightGrams, setBallWeightGrams] = React.useState<number>(260);
   const [hydrationPercentage, setHydrationPercentage] = React.useState<number>(58); // AVPN default 58%
+  const [finalYeastPct, setFinalYeastPct] = React.useState<number>(0);
   const [yeastType, setYeastType] = React.useState<YeastType>('fresh');
   const [saltPercentage, setSaltPercentage] = React.useState<number>(2.9);
   const [oilPercentage, setOilPercentage] = React.useState<number>(0);
@@ -139,26 +166,25 @@ export default function CalculatorPage() {
     fetchFlours(undefined, undefined, locale).then(data => {
       if (data && data.length > 0) {
         setFlours(data);
-      }
-    });
-  }, [locale]);
+        if (floursLoaded.current) return;
+        floursLoaded.current = true;
 
-  // Preselect a flour passed from the Flours page
-  React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const flourParam = params.get('flourId');
-      if (flourParam) {
+        const flourParam = new URLSearchParams(window.location.search).get('flourId');
+        if (!flourParam) {
+          // Until now the selection was an id from PRESET_FLOURS
+          setSelectedFlourId(id => resolvePresetFlourId(id, data) ?? id);
+          return;
+        }
+        // Preselect a flour passed from the Flours page
         const id = Number(flourParam);
         setSelectedFlourId(id);
-        const match = PRESET_FLOURS.find(f => f.id === id);
-        if (match?.isGlutenFree) {
+        if (data.find(f => f.id === id)?.isGlutenFree) {
           setActiveStyleId('gluten_free');
           setHydrationPercentage(82);
         }
       }
-    }
-  }, []);
+    });
+  }, [locale]);
 
   // Filtered flours for calculator dropdown (respecting showInCalculator toggle)
   const visibleFlours = React.useMemo(() => {
@@ -173,15 +199,13 @@ export default function CalculatorPage() {
     return STYLE_PRESETS.find(p => p.id === activeStyleId) || STYLE_PRESETS[0];
   }, [activeStyleId]);
 
-  // Top 3 Recommended Flours for currently selected style (dynamically fetched from Mouky database)
+  // Recommended flours for the selected style, plus the user's own flours tagged for it
   const recommendedFlours = React.useMemo(() => {
-    const tagged = flours.filter(f => f.recommendedForStyles?.includes(activeStyleId));
-    if (tagged.length > 0) {
-      return tagged;
-    }
-    return activePreset.recommendedFlourIds
-      .map(id => flours.find(f => f.id === id))
+    const recommended = activePreset.recommendedFlourIds
+      .map(presetId => flours.find(f => f.id === resolvePresetFlourId(presetId, flours)))
       .filter((f): f is FlourItem => Boolean(f));
+    const ownTagged = flours.filter(f => !f.isPreset && f.recommendedForStyles?.includes(activeStyleId));
+    return [...recommended, ...ownTagged];
   }, [activeStyleId, activePreset, flours]);
 
   // Reactive Calculation
@@ -194,6 +218,7 @@ export default function CalculatorPage() {
       ballWeightGrams,
       hydrationPercentage,
       yeastType,
+      finalDoughYeastPercentage: finalYeastPct,
       saltPercentage,
       oilPercentage,
       sugarPercentage,
@@ -202,6 +227,7 @@ export default function CalculatorPage() {
       hoursColdTemp: hoursCold,
       flourWIndex: currentFlour?.wIndex,
       isGlutenFree: currentFlour?.isGlutenFree,
+      flourHydrationRange: currentFlour && { min: currentFlour.minHydration, max: currentFlour.maxHydration },
     });
   }, [
     method,
@@ -211,6 +237,7 @@ export default function CalculatorPage() {
     ballWeightGrams,
     hydrationPercentage,
     yeastType,
+    finalYeastPct,
     saltPercentage,
     oilPercentage,
     sugarPercentage,
@@ -231,7 +258,9 @@ export default function CalculatorPage() {
     setMethod(preset.method);
     setPrefermentPct(preset.prefermentPct || (preset.method === 'biga' ? 100 : 30));
     if (preset.method === 'biga') setBigaHydration(50);
-    setSelectedFlourId(preset.defaultFlourId);
+    setFinalYeastPct(preset.finalYeastPct ?? 0);
+    if (preset.yeastType) setYeastType(preset.yeastType);
+    setSelectedFlourId(resolvePresetFlourId(preset.defaultFlourId, flours) ?? preset.defaultFlourId);
     if (preset.id === 'neapolitan') {
       setOvenType('wood');
       setOvenTemp(485);
@@ -311,6 +340,7 @@ export default function CalculatorPage() {
                     onClick={() => {
                       const nextMethod = m.id as DoughMethod;
                       setMethod(nextMethod);
+                      setFinalYeastPct(0);
                       if (nextMethod === 'biga') {
                         setPrefermentPct(100);
                         setBigaHydration(50);
@@ -348,12 +378,12 @@ export default function CalculatorPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
+                      <NumberInput
                         min={1}
                         max={100}
                         value={prefermentPct}
-                        onChange={e => setPrefermentPct(Math.max(1, Math.min(100, Number(e.target.value) || 0)))}
+                        onChange={setPrefermentPct}
+                        aria-label={t('calculator.prefermentPct')}
                         className="w-14 px-2 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-mono font-bold text-xs text-right text-[var(--color-text-main)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                       <span className="text-xs font-bold font-mono text-[var(--color-text-muted)]">%</span>
@@ -400,12 +430,12 @@ export default function CalculatorPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
+                      <NumberInput
                         min={40}
                         max={70}
                         value={bigaHydration}
-                        onChange={e => setBigaHydration(Math.max(40, Math.min(70, Number(e.target.value) || 0)))}
+                        onChange={setBigaHydration}
+                        aria-label={t('calculator.bigaHydration')}
                         className="w-14 px-2 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-mono font-bold text-xs text-right text-[var(--color-text-main)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-primary)]"
                       />
                       <span className="text-xs font-bold font-mono text-[var(--color-text-muted)]">%</span>
@@ -455,12 +485,12 @@ export default function CalculatorPage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
+                    <NumberInput
                       min={1}
                       max={100}
                       value={prefermentPct}
-                      onChange={e => setPrefermentPct(Math.max(1, Math.min(100, Number(e.target.value) || 0)))}
+                      onChange={setPrefermentPct}
+                      aria-label={t('calculator.prefermentPct')}
                       className="w-14 px-2 py-0.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-mono font-bold text-xs text-right text-[var(--color-text-main)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-primary)]"
                     />
                     <span className="text-xs font-bold font-mono text-[var(--color-text-muted)]">%</span>
@@ -469,9 +499,9 @@ export default function CalculatorPage() {
                 <div className="flex items-center gap-3">
                   <input
                     type="range"
-                    min={10}
+                    min={5}
                     max={100}
-                    step={5}
+                    step={1}
                     value={prefermentPct}
                     onChange={e => setPrefermentPct(Number(e.target.value))}
                     className="flex-1 accent-[var(--color-primary)] cursor-pointer"
@@ -519,7 +549,7 @@ export default function CalculatorPage() {
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {recommendedFlours.map(rf => {
-                    const isSelected = selectedFlourId === rf.id;
+                    const isSelected = currentFlour?.id === rf.id;
                     return (
                       <button
                         key={rf.id}
@@ -531,7 +561,7 @@ export default function CalculatorPage() {
                             : 'bg-[var(--color-surface)] text-[var(--color-text-main)] border-[var(--color-border)] hover:bg-[var(--color-surface-hover)]'
                         }`}
                       >
-                        {rf.name} {rf.wIndex ? `(W ${rf.wIndex})` : `(${t('calculator.glutenFree')})`}
+                        {rf.name} ({strengthLabel(rf)})
                       </button>
                     );
                   })}
@@ -545,13 +575,14 @@ export default function CalculatorPage() {
                 {t('calculator.flourSelect')}
               </label>
               <select
-                value={selectedFlourId}
+                aria-label={t('calculator.flourSelect')}
+                value={currentFlour?.id}
                 onChange={e => setSelectedFlourId(Number(e.target.value))}
                 className="w-full px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text-main)] focus:outline-hidden focus:ring-1 focus:ring-[var(--color-primary)] cursor-pointer"
               >
                 {visibleFlours.map(f => (
                   <option key={f.id} value={f.id}>
-                    {f.name} {f.brand ? `(${f.brand})` : ''} — {f.wIndex ? `W ${f.wIndex}` : t('calculator.glutenFree')} | P/L: {f.elasticityPL || '—'} | {t('calculator.protein')}: {f.proteinPercentage}%
+                    {f.name} {f.brand ? `(${f.brand})` : ''}, {strengthLabel(f)} | P/L: {f.elasticityPL || '-'} | {t('calculator.protein')}: {f.proteinPercentage}%
                   </option>
                 ))}
               </select>
@@ -563,7 +594,7 @@ export default function CalculatorPage() {
                 <div>
                   <span className="text-[10px] text-[var(--color-text-muted)] block">{t('calculator.flourStats.strength')}</span>
                   <span className="font-mono font-bold text-[var(--color-text-main)]">
-                    {currentFlour.wIndex ? `W ${currentFlour.wIndex}` : t('calculator.glutenFree')}
+                    {strengthLabel(currentFlour)}
                   </span>
                 </div>
                 <div>
@@ -613,12 +644,12 @@ export default function CalculatorPage() {
                   onChange={e => setPizzasCount(Number(e.target.value))}
                   className="flex-1 accent-[var(--color-primary)] cursor-pointer"
                 />
-                <input
-                  type="number"
+                <NumberInput
                   min={1}
                   max={50}
                   value={pizzasCount}
-                  onChange={e => setPizzasCount(Math.max(1, Number(e.target.value)))}
+                  onChange={setPizzasCount}
+                  aria-label={t('calculator.pizzasCount')}
                   className="w-16 px-2 py-1 text-center font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                 />
               </div>
@@ -644,13 +675,13 @@ export default function CalculatorPage() {
                   onChange={e => setBallWeightGrams(Number(e.target.value))}
                   className="flex-1 accent-[var(--color-primary)] cursor-pointer"
                 />
-                <input
-                  type="number"
-                  min={100}
+                <NumberInput
+                  min={50}
                   max={1000}
                   step={5}
                   value={ballWeightGrams}
-                  onChange={e => setBallWeightGrams(Math.max(50, Number(e.target.value)))}
+                  onChange={setBallWeightGrams}
+                  aria-label={t('calculator.ballWeight')}
                   className="w-16 px-2 py-1 text-center font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                 />
               </div>
@@ -675,12 +706,12 @@ export default function CalculatorPage() {
                   onChange={e => setHydrationPercentage(Number(e.target.value))}
                   className="flex-1 accent-[var(--color-primary)] cursor-pointer"
                 />
-                <input
-                  type="number"
+                <NumberInput
                   min={40}
                   max={100}
                   value={hydrationPercentage}
-                  onChange={e => setHydrationPercentage(Number(e.target.value))}
+                  onChange={setHydrationPercentage}
+                  aria-label={t('calculator.hydration')}
                   className="w-16 px-2 py-1 text-center font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                 />
               </div>
@@ -729,8 +760,17 @@ export default function CalculatorPage() {
                   <label className="text-xs font-semibold text-[var(--color-text-main)]">
                     {t('calculator.saltPercentage')}
                   </label>
-                  <span className="text-xs font-mono font-bold text-[var(--color-text-main)]">
-                    {saltPercentage} %
+                  <span className="flex items-center gap-1 shrink-0">
+                    <NumberInput
+                      min={0}
+                      max={10}
+                      step={0.1}
+                      value={saltPercentage}
+                      onChange={setSaltPercentage}
+                      aria-label={t('calculator.saltPercentage')}
+                      className="w-14 px-1.5 py-0.5 text-right font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
+                    />
+                    <span className="text-xs font-mono font-bold text-[var(--color-text-muted)]">%</span>
                   </span>
                 </div>
                 <input
@@ -749,15 +789,24 @@ export default function CalculatorPage() {
                   <label className="text-xs font-semibold text-[var(--color-text-main)]">
                     {t('calculator.oilPercentage')}
                   </label>
-                  <span className="text-xs font-mono font-bold text-[var(--color-text-main)]">
-                    {oilPercentage} %
+                  <span className="flex items-center gap-1 shrink-0">
+                    <NumberInput
+                      min={0}
+                      max={20}
+                      step={0.1}
+                      value={oilPercentage}
+                      onChange={setOilPercentage}
+                      aria-label={t('calculator.oilPercentage')}
+                      className="w-14 px-1.5 py-0.5 text-right font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
+                    />
+                    <span className="text-xs font-mono font-bold text-[var(--color-text-muted)]">%</span>
                   </span>
                 </div>
                 <input
                   type="range"
                   min={0}
                   max={5}
-                  step={0.5}
+                  step={0.1}
                   value={oilPercentage}
                   onChange={e => setOilPercentage(Number(e.target.value))}
                   className="w-full accent-[var(--color-primary)] cursor-pointer"
@@ -769,8 +818,17 @@ export default function CalculatorPage() {
                   <label className="text-xs font-semibold text-[var(--color-text-main)]">
                     {t('calculator.sugarPercentage')}
                   </label>
-                  <span className="text-xs font-mono font-bold text-[var(--color-text-main)]">
-                    {sugarPercentage} %
+                  <span className="flex items-center gap-1 shrink-0">
+                    <NumberInput
+                      min={0}
+                      max={20}
+                      step={0.1}
+                      value={sugarPercentage}
+                      onChange={setSugarPercentage}
+                      aria-label={t('calculator.sugarPercentage')}
+                      className="w-14 px-1.5 py-0.5 text-right font-mono font-bold text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
+                    />
+                    <span className="text-xs font-mono font-bold text-[var(--color-text-muted)]">%</span>
                   </span>
                 </div>
                 <input
@@ -798,12 +856,12 @@ export default function CalculatorPage() {
                   {t('calculator.tempRoom')}
                 </label>
                 <div className="flex items-center gap-1.5">
-                  <input
-                    type="number"
+                  <NumberInput
                     min={16}
                     max={32}
                     value={tempRoom}
-                    onChange={e => setTempRoom(Number(e.target.value))}
+                    onChange={setTempRoom}
+                    aria-label={t('calculator.tempRoom')}
                     className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                   />
                   <span className="text-xs font-mono text-[var(--color-text-muted)] whitespace-nowrap">{formatTemp(tempRoom)}</span>
@@ -815,12 +873,12 @@ export default function CalculatorPage() {
                   {t('calculator.timeRoom')}
                 </label>
                 <div className="flex items-center gap-1.5">
-                  <input
-                    type="number"
+                  <NumberInput
                     min={1}
                     max={48}
                     value={hoursRoom}
-                    onChange={e => setHoursRoom(Number(e.target.value))}
+                    onChange={setHoursRoom}
+                    aria-label={t('calculator.timeRoom')}
                     className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                   />
                   <span className="text-xs text-[var(--color-text-muted)]">{t('common.hours')}</span>
@@ -832,12 +890,12 @@ export default function CalculatorPage() {
                   {t('calculator.timeCold')}
                 </label>
                 <div className="flex items-center gap-1.5">
-                  <input
-                    type="number"
+                  <NumberInput
                     min={0}
                     max={96}
                     value={hoursCold}
-                    onChange={e => setHoursCold(Number(e.target.value))}
+                    onChange={setHoursCold}
+                    aria-label={t('calculator.timeCold')}
                     className="w-full px-2.5 py-1.5 text-xs font-mono font-bold rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)]"
                   />
                   <span className="text-xs text-[var(--color-text-muted)]">{t('common.hours')}</span>
@@ -990,7 +1048,7 @@ export default function CalculatorPage() {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+                  <div className={`grid gap-2 text-center text-xs font-mono ${result.preferment.phase2.additionalYeastGrams > 0 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                     <div className="p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)]">
                       <span className="text-[10px] text-[var(--color-text-muted)] font-sans block">{t('calculator.results.remainingFlour')}</span>
                       <strong className="text-[var(--color-text-main)]">{formatWeight(result.preferment.phase2.remainingFlourGrams)}</strong>
@@ -1003,6 +1061,12 @@ export default function CalculatorPage() {
                       <span className="text-[10px] text-[var(--color-text-muted)] font-sans block">{t('calculator.salt')}</span>
                       <strong className="text-[var(--color-text-main)]">{formatWeight(result.preferment.phase2.saltGrams)}</strong>
                     </div>
+                    {result.preferment.phase2.additionalYeastGrams > 0 && (
+                      <div className="p-1.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)]">
+                        <span className="text-[10px] text-[var(--color-text-muted)] font-sans block">{t('calculator.results.yeast')}</span>
+                        <strong className="text-[var(--color-text-main)]">{formatWeight(result.preferment.phase2.additionalYeastGrams)}</strong>
+                      </div>
+                    )}
                   </div>
 
                   <div className="text-[11px] text-[var(--color-text-muted)] space-y-1 pt-1 border-t border-[var(--color-border)]">
@@ -1112,7 +1176,7 @@ export default function CalculatorPage() {
             <Link
               href={`/doughs?save=true&name=${encodeURIComponent(
                 `${presetName(activePreset.id)} (${hydrationPercentage} %)`
-              )}&hydration=${hydrationPercentage}&flourId=${selectedFlourId}&pizzas=${pizzasCount}&weight=${ballWeightGrams}&salt=${saltPercentage}&oil=${oilPercentage}&sugar=${sugarPercentage}&rt=${hoursRoom}&ct=${hoursCold}&method=${method}&pref=${prefermentPct}&style=${activePreset.id}`}
+              )}&hydration=${hydrationPercentage}&flourId=${currentFlour?.id}&pizzas=${pizzasCount}&weight=${ballWeightGrams}&yeast=${result.percentages.yeast}&yeastType=${yeastType}&salt=${saltPercentage}&oil=${oilPercentage}&sugar=${sugarPercentage}&rt=${hoursRoom}&ct=${hoursCold}&method=${method}&pref=${prefermentPct}&style=${activePreset.id}`}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--color-primary-contrast)] font-semibold text-xs shadow-xs transition-colors cursor-pointer text-center"
             >
               <BookmarkPlus className="w-4 h-4" />

@@ -1,3 +1,5 @@
+import { buildSchedule, solveYeastFreshPct } from '@/domain/fermentation-model';
+
 export type YeastType = 'fresh' | 'instant_dry' | 'active_dry' | 'sourdough';
 export type DoughMethod = 'direct' | 'biga' | 'poolish';
 
@@ -16,6 +18,8 @@ export interface DoughInput {
   hydrationPercentage: number;
   yeastType: YeastType;
   yeastPercentage?: number; // base fresh yeast equivalent percentage, default ~0.15% - 0.25%
+  /** Extra yeast in the final dough of a biga/poolish recipe: fresh-yeast equivalent, % of total flour. */
+  finalDoughYeastPercentage?: number;
   saltPercentage: number;
   oilPercentage?: number;
   sugarPercentage?: number;
@@ -24,6 +28,8 @@ export interface DoughInput {
   hoursColdTemp?: number;
   flourWIndex?: number | null;
   isGlutenFree?: boolean;
+  /** The flour's own range, used when its W is unknown. */
+  flourHydrationRange?: { min: number; max: number };
 }
 
 export interface DoughIngredients {
@@ -62,7 +68,7 @@ export interface PrefermentPhase {
 }
 
 export interface FermentationAdvice {
-  category: 'weak' | 'medium' | 'strong' | 'manitoba' | 'gluten_free';
+  category: 'weak' | 'medium' | 'strong' | 'manitoba' | 'gluten_free' | 'unknown';
   idealHydrationMin: number;
   idealHydrationMax: number;
   idealTotalHoursMin: number;
@@ -99,6 +105,17 @@ export const YEAST_RATIOS: Record<YeastType, number> = {
   sourdough: 15.0, // expressed as 15% starter ratio relative to flour
 };
 
+export const FRIDGE_TEMP_C = 4;
+
+/** Splits total fermentation into bulk (RT) → cold → ball proof (RT). */
+export function splitSchedule(totalHours: number, hoursColdTemp?: number): FermentationAdvice['schedule'] {
+  const coldHoursCT = hoursColdTemp ?? (totalHours > 16 ? totalHours - 8 : 0);
+  const remainingRT = Math.max(2, totalHours - coldHoursCT);
+  const ballProofHoursRT = Math.min(remainingRT, totalHours > 12 ? 4 : Math.round(remainingRT * 0.5));
+  const bulkHoursRT = Math.max(0, remainingRT - ballProofHoursRT);
+  return { bulkHoursRT, coldHoursCT, ballProofHoursRT };
+}
+
 export function calculateDough(input: DoughInput): DoughCalculationResult {
   const method: DoughMethod = input.method ?? 'direct';
   const count = Math.max(1, input.pizzasCount);
@@ -112,7 +129,33 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
 
   // Determine base fresh yeast % based on fermentation temperature and time if not supplied
   const totalHours = (input.hoursRoomTemp ?? 8) + (input.hoursColdTemp ?? 0);
+  const schedule = splitSchedule(totalHours, input.hoursColdTemp);
   let baseFreshYeastPct = input.yeastPercentage;
+  if (
+    (baseFreshYeastPct === undefined || baseFreshYeastPct <= 0) &&
+    method === 'direct' &&
+    input.yeastType !== 'sourdough' &&
+    input.flourWIndex !== undefined &&
+    !input.isGlutenFree
+  ) {
+    // Same fermentation model as BakeLab / BakeMySchedule, so the tools never disagree.
+    baseFreshYeastPct =
+      solveYeastFreshPct({
+        // W only drives how long the gluten lasts, not the yeast dose, so any value works when it is unknown.
+        flour: { wIndex: input.flourWIndex ?? 260 },
+        hydrationPct: hydration,
+        saltPct: salt,
+        oilPct: oil,
+        sugarPct: sugar,
+        schedule: buildSchedule({
+          rtBeforeHours: schedule.bulkHoursRT,
+          fridgeHours: schedule.coldHoursCT,
+          rtAfterHours: schedule.ballProofHoursRT,
+          roomTempC: input.tempRoomCelsius ?? 21,
+          fridgeTempC: FRIDGE_TEMP_C,
+        }),
+      }) ?? undefined;
+  }
   if (baseFreshYeastPct === undefined || baseFreshYeastPct <= 0) {
     if (method === 'biga') {
       baseFreshYeastPct = 1.0; // standard 1% fresh yeast on biga flour
@@ -129,6 +172,14 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
     }
   }
 
+  // Small preferments cannot raise the dough alone, so a recipe may add yeast to the final dough.
+  const finalYeastFreshPct =
+    method !== 'direct' && input.yeastType !== 'sourdough' ? Math.max(0, input.finalDoughYeastPercentage ?? 0) : 0;
+  if (finalYeastFreshPct > 0) {
+    const prefermentShare = (input.prefermentPercentage ?? (method === 'biga' ? 100 : 30)) / 100;
+    baseFreshYeastPct = (method === 'biga' ? 1.0 : 0.2) * prefermentShare + finalYeastFreshPct;
+  }
+
   // Calculate actual yeast % depending on type
   const actualYeastPct =
     input.yeastType === 'sourdough'
@@ -141,6 +192,7 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
   const flourGrams = Math.round((totalDough / (totalPercentage / 100)) * 10) / 10;
   const waterGrams = Math.round(((flourGrams * hydration) / 100) * 10) / 10;
   const yeastGrams = Math.round(((flourGrams * actualYeastPct) / 100) * 100) / 100;
+  const finalYeastGrams = Math.round(((flourGrams * finalYeastFreshPct * YEAST_RATIOS[input.yeastType]) / 100) * 100) / 100;
   const saltGrams = Math.round(((flourGrams * salt) / 100) * 10) / 10;
   const oilGrams = Math.round(((flourGrams * oil) / 100) * 10) / 10;
   const sugarGrams = Math.round(((flourGrams * sugar) / 100) * 10) / 10;
@@ -179,7 +231,7 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
         saltGrams,
         oilGrams,
         sugarGrams,
-        additionalYeastGrams: 0,
+        additionalYeastGrams: finalYeastGrams,
         waterTempAdvice: { key: 'calculator.phases.bigaFinalWater' },
         instructions: { key: 'calculator.phases.bigaFinalInstructions' },
       },
@@ -212,7 +264,7 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
         saltGrams,
         oilGrams,
         sugarGrams,
-        additionalYeastGrams: 0,
+        additionalYeastGrams: finalYeastGrams,
         waterTempAdvice: { key: 'calculator.phases.poolishFinalWater' },
         instructions: { key: 'calculator.phases.poolishFinalInstructions' },
       },
@@ -228,12 +280,19 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
   let idealHoursMin = 8;
   let idealHoursMax = 14;
 
-  if (isGlutenFree || w === null || w === undefined) {
+  if (isGlutenFree) {
     category = 'gluten_free';
     idealHydrMin = 80;
     idealHydrMax = 85;
     idealHoursMin = 3;
     idealHoursMax = 24;
+  } else if (w === null || w === undefined) {
+    // How long a dough lasts follows W, so without it no time limit is claimed.
+    category = 'unknown';
+    idealHydrMin = input.flourHydrationRange?.min ?? 50;
+    idealHydrMax = input.flourHydrationRange?.max ?? 70;
+    idealHoursMin = 0;
+    idealHoursMax = Infinity;
   } else if (w < 220) {
     category = 'weak';
     idealHydrMin = 50;
@@ -263,7 +322,12 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
   const warnings: LocalizedMessage[] = [];
   const isHydrationOk = hydration >= idealHydrMin - 2 && hydration <= idealHydrMax + 3;
 
-  if (!isGlutenFree && w !== null && w !== undefined) {
+  if (category === 'unknown') {
+    if (!isHydrationOk) {
+      warnings.push({ key: 'calculator.warnings.hydrationOutside', params: { hydration, min: idealHydrMin, max: idealHydrMax } });
+    }
+    warnings.push({ key: 'calculator.warnings.wUnknown' });
+  } else if (!isGlutenFree && typeof w === 'number') {
     if (hydration > idealHydrMax + 3) {
       warnings.push({ key: 'calculator.warnings.hydrationHigh', params: { hydration, w, max: idealHydrMax } });
     } else if (hydration < idealHydrMin - 2) {
@@ -282,12 +346,6 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
   }
 
   const isFermentationOk = totalHours >= idealHoursMin * 0.7 && totalHours <= idealHoursMax * 1.5;
-
-  // Schedule breakdown
-  const coldHours = input.hoursColdTemp ?? (totalHours > 16 ? totalHours - 8 : 0);
-  const remainingRT = Math.max(2, totalHours - coldHours);
-  const ballProofHours = Math.min(remainingRT, totalHours > 12 ? 4 : Math.round(remainingRT * 0.5));
-  const bulkHours = Math.max(0, remainingRT - ballProofHours);
 
   return {
     method,
@@ -318,11 +376,7 @@ export function calculateDough(input: DoughInput): DoughCalculationResult {
       isHydrationOk,
       isFermentationOk,
       warnings,
-      schedule: {
-        bulkHoursRT: bulkHours,
-        coldHoursCT: coldHours,
-        ballProofHoursRT: ballProofHours,
-      },
+      schedule,
     },
   };
 }

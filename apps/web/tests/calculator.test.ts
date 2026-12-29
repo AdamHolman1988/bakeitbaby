@@ -121,6 +121,30 @@ describe('Dough Calculator Domain Math', () => {
     expect(result.preferment?.phase2.remainingFlourGrams).toBeCloseTo(result.ingredients.flourGrams * 0.7, 0);
   });
 
+  it('reproduces the New York recipe, with dry yeast in the final dough', () => {
+    const result = calculateDough({
+      method: 'poolish',
+      prefermentPercentage: 7,
+      finalDoughYeastPercentage: 0.564,
+      pizzasCount: 4,
+      ballWeightGrams: 1807 / 4,
+      hydrationPercentage: 61.8,
+      yeastType: 'instant_dry',
+      saltPercentage: 2.3,
+      oilPercentage: 3.7,
+      flourWIndex: 310,
+    });
+    const near = (actual: number, grams: number, within: number) => expect(Math.abs(actual - grams)).toBeLessThanOrEqual(within);
+    near(result.ingredients.flourGrams, 1075, 2);
+    near(result.ingredients.waterGrams, 665, 2);
+    near(result.ingredients.saltGrams, 25, 0.5);
+    near(result.ingredients.oilGrams, 40, 0.5);
+    near(result.preferment!.phase1.flourGrams + result.preferment!.phase1.waterGrams, 150, 1);
+    near(result.preferment!.phase2.remainingFlourGrams, 1000, 2);
+    near(result.preferment!.phase2.remainingWaterGrams, 590, 2);
+    near(result.preferment!.phase2.additionalYeastGrams, 2, 0.05);
+  });
+
   it('handles gluten-free dough calculation properly', () => {
     const result = calculateDough({
       method: 'direct',

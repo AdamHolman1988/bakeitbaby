@@ -59,6 +59,10 @@ flowchart TD
 | `#14` | 🔧 in_progress | P1 | Pixel-Art Custom Iconography Engine (Methods, Phases & Ovens) | [ADR 0002](docs/adr/0002-design-tokens-and-typography.md) | [`#14`](docs/roadmap/items/14-pixel-art-iconography.md) |
 | `#15` | 🔧 in_progress | P1 | Global Units & Thermodynamics Settings (Celsius / Fahrenheit / Kelvin + Metric / Imperial) | [ADR 0005](docs/adr/0005-internationalization-strategy.md) | [`#15`](docs/roadmap/items/15-units-and-settings-engine.md) |
 | `#16` | 🔧 in_progress | P1 | Dynamic Top Recommended Flours Management via Mouky Database | [ADR 0006](docs/adr/0006-postgresql-data-model-and-persistence.md) | [`#16`](docs/roadmap/items/16-dynamic-recommended-flours.md) |
+| `#17` | ✅ shipped | P1 | BakeLab: Fermentation, Water Absorption & Gluten Curves (Direct, Biga, Poolish, Both) | [ADR 0008](docs/adr/0008-fermentation-model-and-bake-tools.md) | [`#17`](docs/roadmap/items/17-bakelab-fermentation-curves.md) |
+| `#18` | ✅ shipped | P1 | BakeMySchedule: Time Window → Suitable Flours & Yeast, Leftover Dough Life | [ADR 0008](docs/adr/0008-fermentation-model-and-bake-tools.md) | [`#18`](docs/roadmap/items/18-bakemyschedule-time-window-planner.md) |
+| `#19` | ✅ shipped | P2 | BakeMath: Sourced Maths, Chemistry & Physics Behind the Model | [ADR 0008](docs/adr/0008-fermentation-model-and-bake-tools.md) | [`#19`](docs/roadmap/items/19-bakemath-explainer.md) |
+| `#20` | ✅ shipped | P1 | Sauces: Classic & Modern Pizza Sauces (Neapolitan, Sicilian, NY, Vodka, Pesto, Squash) with User-Created Sauces | [ADR 0006](docs/adr/0006-postgresql-data-model-and-persistence.md) | [`#20`](docs/roadmap/items/20-sauces.md) |
 
 ---
 

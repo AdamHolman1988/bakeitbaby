@@ -26,6 +26,7 @@ echo "▶ [2/4] Kontrola migrací a výchozích dat (mouky & recepty)..."
     php bin/console doctrine:migrations:migrate --no-interaction > /dev/null 2>&1 || true
     php bin/console app:seed:flours > /dev/null 2>&1 || true
     php bin/console app:seed:recipes > /dev/null 2>&1 || true
+    php bin/console app:seed:sauces > /dev/null 2>&1 || true
 )
 echo "✅ Databáze je aktuální."
 
