@@ -1,4 +1,6 @@
 {
+    "name": "bakeitbaby/api",
+    "description": "Symfony API for the BakeItBaby pizza dough calculator and fermentation planner",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
