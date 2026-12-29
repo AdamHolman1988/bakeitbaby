@@ -82,4 +82,32 @@ describe('CalculatorPage Component', () => {
     expect(screen.getByText('AVPN 2024')).toBeInTheDocument();
     expect(screen.getAllByText('485 °C').length).toBeGreaterThanOrEqual(1);
   });
+
+  it('applies the New York style and lets ball weight be cleared and oil be set in 0.1 % steps', () => {
+    render(
+      <ThemeProvider attribute="class">
+        <LocaleProvider>
+          <SettingsProvider>
+            <CalculatorPage />
+          </SettingsProvider>
+        </LocaleProvider>
+      </ThemeProvider>
+    );
+
+    fireEvent.click(screen.getByText(/New York Style/));
+    expect(screen.getByText(/Fáze 1: Poolish \(7 % mouky\)/)).toBeInTheDocument();
+    const oil = screen.getByLabelText('Olivový olej (%)') as HTMLInputElement;
+    expect(oil.value).toBe('3.7');
+
+    const slider = oil.closest('div')!.parentElement!.querySelector('input[type="range"]')!;
+    expect(slider).toHaveAttribute('step', '0.1');
+    fireEvent.change(slider, { target: { value: '1.3' } });
+    expect(oil.value).toBe('1.3');
+
+    const ball = screen.getByLabelText('Hmotnost bochánku (g)') as HTMLInputElement;
+    fireEvent.change(ball, { target: { value: '' } });
+    expect(ball.value).toBe('');
+    fireEvent.change(ball, { target: { value: '430' } });
+    expect(screen.getByText(/4 × 430 g/)).toBeInTheDocument();
+  });
 });

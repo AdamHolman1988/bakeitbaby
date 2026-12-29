@@ -81,7 +81,8 @@ export async function saveFlour(flour: Partial<FlourItem>, locale?: Locale): Pro
   const isGlutenFree = Boolean(flour.isGlutenFree);
   const w = flour.wIndex !== undefined ? flour.wIndex : 250;
   let category: FlourItem['strengthCategory'] = 'medium';
-  if (isGlutenFree || w === null) category = 'gluten_free';
+  if (isGlutenFree) category = 'gluten_free';
+  else if (w === null) category = 'unknown';
   else if (w < 220) category = 'weak';
   else if (w <= 260) category = 'medium';
   else if (w <= 310) category = 'strong';

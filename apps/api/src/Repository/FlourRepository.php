@@ -38,7 +38,8 @@ class FlourRepository extends ServiceEntityRepository
                 'medium' => $qb->andWhere('f.wIndex >= 220 AND f.wIndex <= 260 AND f.isGlutenFree = false'),
                 'strong' => $qb->andWhere('f.wIndex >= 270 AND f.wIndex <= 310 AND f.isGlutenFree = false'),
                 'manitoba' => $qb->andWhere('f.wIndex >= 320 AND f.isGlutenFree = false'),
-                'gluten_free' => $qb->andWhere('f.isGlutenFree = true OR f.wIndex IS NULL'),
+                'gluten_free' => $qb->andWhere('f.isGlutenFree = true'),
+                'unknown' => $qb->andWhere('f.isGlutenFree = false AND f.wIndex IS NULL'),
                 default => null,
             };
         }

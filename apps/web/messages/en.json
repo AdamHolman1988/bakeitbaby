@@ -3,9 +3,13 @@
     "calculator": "Calculator",
     "doughs": "Doughs",
     "recipes": "Recipes",
+    "sauces": "Sauces",
     "flours": "Flours",
     "subtitle": "Pizza & Flour Workbench",
-    "toggle": "Toggle navigation"
+    "toggle": "Toggle navigation",
+    "bakelab": "BakeLab",
+    "bakemyschedule": "BakeMySchedule",
+    "bakemath": "BakeMath"
   },
   "calculator": {
     "title": "Pizza Dough Calculator",
@@ -61,6 +65,7 @@
     "presets": {
       "neapolitan": "Classic Neapolitan (AVPN)",
       "contemporary": "Contemporary / Canotto",
+      "new_york": "New York Style",
       "roman_pan": "Roman Pan (Teglia)",
       "gluten_free": "Gluten-Free",
       "quick_direct": "Quick Same-Day"
@@ -138,8 +143,11 @@
       "hydrationLow": "The chosen hydration ({hydration} %) is below the recommended minimum for W {w} flour ({min} %).",
       "fermentationLong": "Fermentation time ({hours} h) is too long for W {w} flour (recommended max {max} h). Risk of gluten breakdown.",
       "fermentationShort": "W {w} flour needs a longer maturation (at least {min} h) for optimal starch breakdown and easy digestibility.",
-      "glutenFreeDry": "Gluten-free blends need high hydration (80–85 %). At {hydration} % the dough will be too dry."
-    }
+      "glutenFreeDry": "Gluten-free blends need high hydration (80–85 %). At {hydration} % the dough will be too dry.",
+      "hydrationOutside": "The chosen hydration ({hydration} %) is outside this flour's range ({min}–{max} %).",
+      "wUnknown": "The mill publishes no W for this flour, so how long it can mature cannot be calculated. Watch the dough and follow the mill's advice."
+    },
+    "wUnknown": "W not published"
   },
   "flours": {
     "title": "Flour Catalog & Registry",
@@ -205,6 +213,7 @@
     "styleTags": {
       "neapolitan": "Neapolitan (AVPN)",
       "contemporary": "Canotto",
+      "new_york": "New York",
       "roman_pan": "Teglia",
       "gluten_free": "Gluten-free",
       "quick_direct": "Quick"
@@ -228,6 +237,7 @@
       "all": "All Styles",
       "neapolitan": "Classic Neapolitan",
       "canotto": "Modern Canotto",
+      "new_york": "New York Style",
       "roman_crispy": "Roman Pan (Teglia)",
       "glutenfree": "Gluten-Free",
       "focaccia": "Focaccia"
@@ -322,6 +332,34 @@
       "instructions": "Stretch the dough.\nSpread the sugo and add the mozzarella.\nBake for 75 seconds at 450 °C.\nFinish with basil and olive oil."
     }
   },
+  "sauces": {
+    "title": "Sauces",
+    "subtitle": "Classic and modern pizza bases. Add your own, like a squash cream instead of tomato.",
+    "add": "Add sauce",
+    "edit": "Edit sauce",
+    "search": "Search sauces...",
+    "empty": "No sauces found",
+    "emptyHint": "Try another filter or add your own sauce.",
+    "raw": "raw",
+    "cookTime": "Cooking",
+    "yield": "Makes",
+    "ingredientsTitle": "Ingredients ({count}):",
+    "base": {
+      "all": "All",
+      "tomato": "Tomato",
+      "cream": "Cream",
+      "herb": "Herb",
+      "vegetable": "Vegetable"
+    },
+    "form": {
+      "namePlaceholder": "E.g. Squash & sage cream",
+      "base": "Base",
+      "cookTime": "Cooking (min, 0 = raw)",
+      "yieldPlaceholder": "E.g. 4 pizzas",
+      "descriptionPlaceholder": "What makes it different and what it goes with...",
+      "steps": "Method (one step per line)"
+    }
+  },
   "common": {
     "loading": "Loading...",
     "actions": "Actions",
@@ -336,7 +374,8 @@
     "no": "No",
     "hours": "h",
     "grams": "g",
-    "pieces": "pcs"
+    "pieces": "pcs",
+    "modelDisclaimer": "Curves are model estimates built on published measurements and calibrated rules of thumb. See BakeMath for every formula and source."
   },
   "baking": {
     "title": "Oven Type & Baking Parameters",
@@ -357,7 +396,7 @@
     "weightUnit": "Measurement System",
     "celsius": "Celsius (°C)",
     "fahrenheit": "Fahrenheit (°F)",
-    "kelvin": "Kelvin (K) — Thermodynamic purism 🔬",
+    "kelvin": "Kelvin (K): thermodynamic purism 🔬",
     "metric": "Metric (g, kg)",
     "imperial": "Imperial (oz, lbs)",
     "celsiusDesc": "Traditional European baking standard",
@@ -370,5 +409,235 @@
     "light": "Light",
     "dark": "Dark",
     "toggle": "Toggle theme"
+  },
+  "bakelab": {
+    "title": "BakeLab",
+    "subtitle": "See how your dough rises, absorbs water and matures, and when its gluten starts to give up. Compare up to three setups.",
+    "scenario": "Setup",
+    "showOnChart": "Show on charts",
+    "flourAndWater": "Flour & water",
+    "bigaPlusPoolish": "Biga + Poolish",
+    "shareOfFlour": "Share of total flour",
+    "prefermentYeast": "Yeast in preferment (% of its flour)",
+    "prefermentHours": "Preferment time",
+    "prefermentTemp": "Preferment temperature",
+    "yeastFinal": "Yeast in final dough",
+    "autoYeast": "Fit to schedule",
+    "yeastPct": "Yeast (% of total flour)",
+    "schedule": "Schedule",
+    "rtBefore": "Room temperature before fridge",
+    "fridgeHours": "Fridge",
+    "rtAfter": "Room temperature after (balls)",
+    "fridgeTemp": "Fridge temperature (°C)",
+    "fridge": "fridge",
+    "hours": "hours",
+    "ready": "Ready",
+    "degraded": "Degraded",
+    "freeWater": "free water",
+    "structureEnd": "Gluten at end",
+    "maturityEnd": "Maturity",
+    "yeastGrowth": "Yeast growth",
+    "sugarLeft": "Sugar left",
+    "prefermentArrives": "arrives {maturity} % matured, yeast ×{growth}",
+    "charts": {
+      "rise": "Rise since last degassing",
+      "riseAxis": "volume ×",
+      "structure": "Gluten structure",
+      "structureAxis": "strength %",
+      "water": "Water absorption",
+      "waterAxis": "% of flour",
+      "gas": "Total gas produced",
+      "gasAxis": "gas index"
+    }
+  },
+  "bakemyschedule": {
+    "title": "BakeMySchedule",
+    "subtitle": "Tell us how much time you have. We pick the flours that fit and work out the yeast.",
+    "tabs": {
+      "plan": "Plan a dough",
+      "leftovers": "Leftover dough"
+    },
+    "timeAvailable": "Time you have",
+    "rtAfterHint": "Warm-up / ball proof before baking",
+    "whatYouHave": "What you have",
+    "autoHydration": "Hydration per flour (middle of its range)",
+    "whenYouStart": "When you start",
+    "startAt": "Dough prep starts",
+    "now": "Now",
+    "intoFridge": "Into the fridge",
+    "outOfFridge": "Out of the fridge",
+    "readyToBake": "Ready to bake",
+    "readyFrom": "Risen from",
+    "startHint": "Start plus all the hours from block 01.",
+    "scopeNote": "Only flours shown in the calculator are considered (toggle them on the Flours page). Direct dough only, compare preferments in BakeLab.",
+    "suitableCount": "{count} of {total} flours fit this time window",
+    "noneSuitable": "None of your flours fit this time window. See why below.",
+    "openInCalculator": "Calculator",
+    "yeastGrams": "Yeast for batch",
+    "notSuitable": "Not suitable",
+    "reasons": {
+      "noW": "The mill publishes no W, so its tolerance cannot be calculated. Maturation listed for the flour: {hours}. If you know its W, add it on the Flours page.",
+      "noTime": "Add some fermentation time.",
+      "tooLittleTime": "Too little time, even {max} % fresh yeast would not raise it.",
+      "underMatured": "W {w} only reaches {maturity} % maturity, so the gluten would stay tight and spring back.",
+      "degraded": "W {w} reaches {maturity} % maturity, so the gluten would break down before baking.",
+      "hydrationHigh": "{hydration} % water is above what this flour holds (max {max} %).",
+      "hydrationLow": "{hydration} % water is below this flour's range (min {min} %).",
+      "glutenFree": "Gluten-free flour, the fermentation model needs a wheat flour."
+    },
+    "room": "room",
+    "over7days": "7 days +",
+    "useNow": "use now",
+    "yourDough": "Your dough",
+    "historySoFar": "What it has been through",
+    "rtSoFar": "Hours at room temperature so far",
+    "fridgeSoFar": "Hours in fridge so far",
+    "lifeInFridge": "Still good in fridge",
+    "lifeAtRoom": "Still good at room temp",
+    "leftoversExplain": "Time left until the gluten structure drops below 60 % or the dough over-ferments. Take it out of the fridge 2–4 h before baking.",
+    "outlook": "Gluten outlook from now",
+    "hoursFromNow": "hours from now"
+  },
+  "bakemath": {
+    "title": "BakeMath",
+    "subtitle": "The maths, chemistry and physics behind BakeLab and BakeMySchedule. Every number the app uses, and where it comes from.",
+    "example": "Worked example",
+    "bakers": {
+      "title": "Baker's percentages",
+      "p1": "Every ingredient is expressed as a percentage of the flour weight (flour = 100 %). The sum of all percentages tells you how many grams of dough one gram of flour makes, so the flour weight follows from the total dough you want.",
+      "p2": "Hydration (H) is water as % of flour. Preferments do not change the totals, they only move part of the flour, water and yeast into an earlier phase.",
+      "ex": "4 balls × 260 g at 60 % water, 2.8 % salt, 0.2 % fresh yeast → flour {flour} g, water {water} g, salt {salt} g, yeast {yeast} g."
+    },
+    "yeast": {
+      "title": "Yeast forms",
+      "p1": "Fresh (compressed) yeast is about 30 % dry matter; active dry and instant dry yeast are dried down to about 95 %. The app converts with the usual ratios:",
+      "p2": "These are conventions, not constants: manufacturers differ (Red Star, for example, states a 1:1 swap between active dry and instant), and JayArr Bread points out that there is no universal fresh-to-dry factor.",
+      "p3": "Inside the model all yeast is handled as fresh-yeast equivalent and converted back to your yeast type at the end."
+    },
+    "chemistry": {
+      "title": "Fermentation chemistry",
+      "p1": "Yeast turns sugar into ethanol and carbon dioxide. Per mole of glucose you get two moles of CO2:",
+      "p2": "White flour carries roughly {free} % fermentable sugars of its own. Amylases then cut damaged starch into maltose: β-amylase releases one maltose (two glucose units) per cut. Hibberd & Parker's flour had a diastatic activity of 16 mg maltose per 10 g flour, i.e. about {amylase} % of the flour weight per hour, which is the rate the model uses.",
+      "p3": "When sugar runs low the yeast slows (Monod kinetics). That is why very long, yeast-heavy doughs stall and why a little sugar or malt speeds up a lean dough.",
+      "ex": "Every millilitre of CO2 in your dough (27 °C) costs about {glucose} mg of glucose."
+    },
+    "gas": {
+      "title": "Gas physics",
+      "p1": "Hibberd & Parker (1976) held fermenting dough at constant volume and measured the pressure needed. After an induction period of about half an hour the rate was constant at {rate} µg CO2 per second per gram of dough (2 % yeast, 27 °C).",
+      "p2": "Part of the CO2 dissolves in the dough's water (Henry's law) before any of it can inflate bubbles. They measured that equivalent volume: 0.81 mL per gram of dough. The free gas follows the ideal gas law:",
+      "ex1": "2 % fresh yeast at 27 °C makes {rate} mg CO2 per g dough per hour = {ml} mL/g/h.",
+      "ex2": "Simplified (ignoring the air bubbles): before the dough can double, {dissolved} mL/g must dissolve and {v0} mL/g must fill bubbles → about {hours} h, plus the ramp-up (time constant ≈ {tau} min). In reality CO2 also diffuses into the air bubbles trapped during mixing, so the dough starts rising earlier. The model includes that.",
+      "p3": "CO2 is about {factor}× more soluble at 4 °C than at 27 °C, so a cold dough soaks up gas and looks flatter, then releases it as it warms. That is part of why balls 'wake up' after the fridge."
+    },
+    "temperature": {
+      "title": "Temperature",
+      "p1": "Gas production speeds up roughly threefold for every 9 °C (Hamelman). Yeast growth follows a different curve: the cardinal temperature model (Rosso et al.) with the minimum, optimum and maximum measured for S. cerevisiae by Salvadó et al. (2011).",
+      "colGas": "gas activity vs 27 °C",
+      "colGrowth": "growth rate in dough",
+      "p2": "In lab broth S. cerevisiae grows at up to {medium} h⁻¹; in dough (low water activity, salt) the model uses {dough} h⁻¹ at the optimum. Near 4 °C growth stops, so fridge doughs only ferment and barely multiply.",
+      "p3": "JayArr Bread rightly warns that the ×3 per 9 °C rule is not universal. Measure the dough's temperature, not the room's. The model's input is the temperature the dough actually sits at."
+    },
+    "flour": {
+      "title": "Flour: W, P/L and water",
+      "p1": "W is the energy (10⁻⁴ J) needed to blow a dough sheet into a bubble until it bursts on the Chopin alveograph. P is the tenacity (height of the curve), L the extensibility (length); P/L balances the two. French classes: W < 150 poor, > 170 standard, 250–300 good, > 350 strong improver (Bordes et al., via Oyeyinka & Bassey).",
+      "p2": "Oyeyinka & Bassey (2025) tested four commercial flours. Water absorption followed P/L (r = 0.94) and finer milling, and fell as gluten content rose (r = −0.92). Protein itself was not a significant predictor (r = 0.54). So BakeLab nudges each flour's absorption by its P/L:",
+      "p3": "The same study shows why the app ranks flours by W and not by protein: two flours with almost equal protein (12.45 % vs 12.75 %) had W 265 and W 387.",
+      "p4": "Caveat: four flours is a small sample, so the study gives directions, not equations. Falling number (enzyme activity) also matters for breakdown, but packs rarely print it, so the app does not ask for it.",
+      "p5": "Can W be guessed from the protein on the pack? Not reliably. Hrušková & Šmejda (2003) measured 130 Czech samples: protein in the variety and commercial flours only spanned 11.5–12.8 %, yet W ran from 79 to 287. In a study of 12 flours (Best et al., 2023), dry gluten tracked W only moderately (r = 0.69), which explains about half of the differences. Gluten quality matters too. So for flours without a published W (such as Pernerka) the app does not make up a number."
+    },
+    "maturity": {
+      "title": "Gluten maturity & breakdown",
+      "p1": "While dough rests, proteases and acids slowly cut the gluten network: first it relaxes (good, it stretches), later it falls apart (sticky, tears, flat). Stronger flours tolerate more of this. The model tracks a maturity score per flour portion:",
+      "p2": "Below {min} % maturity the dough is still tight. Once the structure score drops under {degraded} % the dough is considered degraded. The tolerance curve is calibrated so the app's own W table (2–4 h RT for W 180 up to 48–72 h cold for W 380) comes out of the model.",
+      "p3": "Preferment flour brings its maturity with it: in a 50 % biga after 18 h, half of the flour is already 'aged' when you mix the final dough. That is why biga doughs relax fast and why too old a preferment ruins the dough."
+    },
+    "model": {
+      "title": "How the model runs",
+      "p1": "BakeLab simulates one gram of dough in 3-minute steps: yeast grows (CTMI), makes CO2 (temperature × dose × sugar), CO2 fills the dissolved pool first, the rest becomes gas; flour hydrates and matures; each preferment is fermented separately and then mixed in. Air bubbles trapped during mixing act as nuclei: CO2 diffuses into them as its partial pressure builds, so the rise starts gradually rather than after full saturation.",
+      "p2": "The dough counts as ready once the gas index (free gas / starting dough volume) passes {ready} and the gluten is mature enough. BakeMySchedule and the calculator solve the inverse problem: they search for the yeast dose that brings the gas index to {target} exactly at the end of your schedule.",
+      "colParam": "Parameter",
+      "colValue": "Value",
+      "colSource": "Origin",
+      "params": {
+        "co2Rate": "CO2 production (2 % yeast, 27 °C)",
+        "kc": "CO2 solubility in dough",
+        "gasTemp": "Gas production vs temperature",
+        "cardinal": "Yeast T min / opt / max",
+        "muDough": "Yeast growth rate in dough",
+        "yeastCap": "Yeast population cap",
+        "sugar": "Free sugar + amylase release",
+        "tolerance": "Flour tolerance vs W",
+        "enzymeQ10": "Enzyme Q10",
+        "plAbsorption": "P/L effect on absorption",
+        "air": "Entrained air after mixing"
+      },
+      "kinds": {
+        "measured": "measured (see sources)",
+        "rule": "established rule of thumb",
+        "calibrated": "calibrated to baking practice"
+      },
+      "p3": "Calibrated values are tuned so familiar schedules come out right (e.g. 2 h at 24 °C needs about 1.5–2 % fresh yeast; 24 h cold needs 0.1–0.2 % instant). Treat every curve as an estimate: real flours, water and yeast batches vary."
+    },
+    "sources": {
+      "title": "Sources",
+      "items": {
+        "hp1976": {
+          "title": "Hibberd & Parker (1976): Gas pressure-volume-time relationships in fermenting doughs I, Cereal Chemistry 53:338",
+          "use": "CO2 production rate, induction period, CO2 solubility in dough, diastatic activity."
+        },
+        "oyeyinka2025": {
+          "title": "Oyeyinka & Bassey (2025): Composition, functionality and baking quality of flour from four brands of wheat flour, J. Culinary Sci. & Tech. 23:87",
+          "use": "W, P/L, water absorption and gluten correlations; W quality classes."
+        },
+        "salvado2011": {
+          "title": "Salvadó et al. (2011): Temperature adaptation markedly determines evolution within the genus Saccharomyces, Appl. Environ. Microbiol. 77:2292",
+          "use": "Cardinal temperatures and μopt of S. cerevisiae."
+        },
+        "rosso1993": {
+          "title": "Rosso, Lobry & Flandrois (1993): An unexpected correlation between cardinal temperatures of microbial growth highlighted by a new model, J. Theor. Biol. 162:447",
+          "use": "Cardinal temperature model (CTMI) for yeast growth."
+        },
+        "hamelman": {
+          "title": "Hamelman: Bread: A Baker's Book of Techniques and Recipes (Wiley; 3rd ed. 2021, ISBN 9781119577515)",
+          "use": "Fermentation roughly triples per 9 °C; desired dough temperature practice."
+        },
+        "jayarr": {
+          "title": "JayArr Bread: Fermentation science for bread",
+          "use": "Caveats: no universal temperature rule or yeast conversion; measure dough temperature."
+        },
+        "jago1911": {
+          "title": "Jago: The Technology of Bread-Making (1911), HathiTrust",
+          "use": "Classic reference on flour testing, fermentation and dough rheology."
+        },
+        "hruskova2003": {
+          "title": "Hrušková & Šmejda (2003): Wheat flour dough alveograph characteristics predicted by NIRSystems 6500, Czech J. Food Sci. 21:28",
+          "use": "130 Czech samples: protein and W ranges."
+        },
+        "best2023": {
+          "title": "Best et al. (2023): Physicochemical and rheological characteristics of commercial and monovarietal wheat flours from Peru, Foods 12:1789",
+          "use": "Correlation of dry gluten with W in 12 flours."
+        },
+        "millCaputo": {
+          "title": "Mulino Caputo: product pages",
+          "use": "W, P/L and protein of the Caputo flours in the catalogue."
+        },
+        "mill5Stagioni": {
+          "title": "Le 5 Stagioni (Agugiaro & Figna): 2020 catalogue",
+          "use": "W with tolerance, and P/L. The mill's current site gives no W, but the same protein and absorption."
+        },
+        "millPerteghella": {
+          "title": "Molino Perteghella: Corona Manitoba",
+          "use": "W 400 ± 10 %, P/L 0.7 ± 0.2, protein 14.5 % in dry matter."
+        },
+        "millPerner": {
+          "title": "Mlýn Perner Svijany: Pernerka extra strong",
+          "use": "Protein 14 g; the mill publishes no W."
+        },
+        "millGoodMills": {
+          "title": "Babiččina volba (GoodMills Česko): Strong flour",
+          "use": "Gluten in dry matter; the mill explains W but publishes no figure."
+        }
+      }
+    }
   }
 }

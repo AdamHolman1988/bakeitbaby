@@ -3,9 +3,13 @@
     "calculator": "Kalkulátor",
     "doughs": "Těsta",
     "recipes": "Recepty",
+    "sauces": "Omáčky",
     "flours": "Mouky",
     "subtitle": "Pizza & Mouka Workbench",
-    "toggle": "Přepnout navigaci"
+    "toggle": "Přepnout navigaci",
+    "bakelab": "BakeLab",
+    "bakemyschedule": "BakeMySchedule",
+    "bakemath": "BakeMath"
   },
   "calculator": {
     "title": "Kalkulátor pizza těsta",
@@ -61,6 +65,7 @@
     "presets": {
       "neapolitan": "Klasická Neapol (AVPN)",
       "contemporary": "Contemporary / Canotto",
+      "new_york": "New York Style",
       "roman_pan": "Římská plech (Teglia)",
       "gluten_free": "Bezlepková (Gluten-Free)",
       "quick_direct": "Rychlá na dnes"
@@ -138,8 +143,11 @@
       "hydrationLow": "Zvolená hydratace ({hydration} %) je nižší než doporučené minimum pro mouku W {w} ({min} %).",
       "fermentationLong": "Doba fermentace ({hours} h) je příliš dlouhá pro mouku W {w} (doporučeno max {max} h). Hrozí degradace lepku.",
       "fermentationShort": "Mouka se silou W {w} potřebuje delší zrání (alespoň {min} h) pro optimální rozklad škrobů a lehkou stravitelnost.",
-      "glutenFreeDry": "Bezlepková směs vyžaduje vysokou hydrataci (80–85 %). Při {hydration} % bude těsto příliš suché."
-    }
+      "glutenFreeDry": "Bezlepková směs vyžaduje vysokou hydrataci (80–85 %). Při {hydration} % bude těsto příliš suché.",
+      "hydrationOutside": "Zvolená hydratace ({hydration} %) je mimo rozsah této mouky ({min}–{max} %).",
+      "wUnknown": "Výrobce u této mouky neuvádí W, takže nejde spočítat, jak dlouhé zrání vydrží. Hlídejte těsto a řiďte se doporučením výrobce."
+    },
+    "wUnknown": "W neuvedeno"
   },
   "flours": {
     "title": "Katalog a registr mouk",
@@ -205,6 +213,7 @@
     "styleTags": {
       "neapolitan": "Neapol (AVPN)",
       "contemporary": "Canotto",
+      "new_york": "New York",
       "roman_pan": "Teglia",
       "gluten_free": "Bezlepková",
       "quick_direct": "Rychlá"
@@ -228,6 +237,7 @@
       "all": "Všechny styly",
       "neapolitan": "Klasická Neapolská",
       "canotto": "Moderní Canotto",
+      "new_york": "New York Style",
       "roman_crispy": "Římská plech (Teglia)",
       "glutenfree": "Bezlepková",
       "focaccia": "Focaccia"
@@ -322,6 +332,34 @@
       "instructions": "Roztáhněte těsto.\nNaneste sugo a mozzarellu.\nPečte v peci 75 sekund při 450 °C.\nDozdobte bazalkou a olejem."
     }
   },
+  "sauces": {
+    "title": "Omáčky",
+    "subtitle": "Klasické i moderní základy na pizzu. Přidejte si vlastní, třeba dýňový krém místo rajčat.",
+    "add": "Přidat omáčku",
+    "edit": "Upravit omáčku",
+    "search": "Hledat omáčku...",
+    "empty": "Žádné omáčky nenalezeny",
+    "emptyHint": "Zkuste jiný filtr nebo přidejte vlastní omáčku.",
+    "raw": "syrová",
+    "cookTime": "Vaření",
+    "yield": "Vydá na",
+    "ingredientsTitle": "Suroviny ({count}):",
+    "base": {
+      "all": "Vše",
+      "tomato": "Rajčatové",
+      "cream": "Smetanové",
+      "herb": "Bylinkové",
+      "vegetable": "Zeleninové"
+    },
+    "form": {
+      "namePlaceholder": "Např. Dýňový krém se šalvějí",
+      "base": "Základ",
+      "cookTime": "Vaření (min, 0 = syrová)",
+      "yieldPlaceholder": "Např. 4 pizzy",
+      "descriptionPlaceholder": "Čím se omáčka liší a k čemu se hodí...",
+      "steps": "Postup (jeden krok na řádek)"
+    }
+  },
   "common": {
     "loading": "Načítání...",
     "actions": "Akce",
@@ -336,7 +374,8 @@
     "no": "Ne",
     "hours": "hod",
     "grams": "g",
-    "pieces": "ks"
+    "pieces": "ks",
+    "modelDisclaimer": "Křivky jsou odhady modelu postaveného na publikovaných měřeních a kalibrovaných pravidlech z praxe. Všechny vzorce a zdroje najdete v BakeMath."
   },
   "baking": {
     "title": "Typ trouby a pečení",
@@ -357,7 +396,7 @@
     "weightUnit": "Měrný systém",
     "celsius": "Celsius (°C)",
     "fahrenheit": "Fahrenheit (°F)",
-    "kelvin": "Kelvin (K) — Termodynamický purismus 🔬",
+    "kelvin": "Kelvin (K): termodynamický purismus 🔬",
     "metric": "Metrický (g, kg)",
     "imperial": "Imperiální (oz, lbs)",
     "celsiusDesc": "Tradiční evropský standard pro pečení",
@@ -370,5 +409,235 @@
     "light": "Světlý",
     "dark": "Tmavý",
     "toggle": "Přepnout motiv"
+  },
+  "bakelab": {
+    "title": "BakeLab",
+    "subtitle": "Podívejte se, jak těsto kyne, nasává vodu a zraje a kdy mu začne odcházet lepek. Porovnejte až tři varianty.",
+    "scenario": "Varianta",
+    "showOnChart": "Zobrazit v grafech",
+    "flourAndWater": "Mouka a voda",
+    "bigaPlusPoolish": "Biga + Poolish",
+    "shareOfFlour": "Podíl z celkové mouky",
+    "prefermentYeast": "Droždí v předkvasu (% jeho mouky)",
+    "prefermentHours": "Doba předkvasu",
+    "prefermentTemp": "Teplota předkvasu",
+    "yeastFinal": "Droždí ve finálním těstě",
+    "autoYeast": "Dopočítat k rozvrhu",
+    "yeastPct": "Droždí (% celkové mouky)",
+    "schedule": "Rozvrh",
+    "rtBefore": "Pokojová teplota před lednicí",
+    "fridgeHours": "Lednice",
+    "rtAfter": "Pokojová teplota potom (bochánky)",
+    "fridgeTemp": "Teplota lednice (°C)",
+    "fridge": "lednice",
+    "hours": "hodiny",
+    "ready": "Připraveno",
+    "degraded": "Rozpad",
+    "freeWater": "volná voda",
+    "structureEnd": "Lepek na konci",
+    "maturityEnd": "Zralost",
+    "yeastGrowth": "Růst kvasinek",
+    "sugarLeft": "Zbylý cukr",
+    "prefermentArrives": "přichází zralý na {maturity} %, kvasinky ×{growth}",
+    "charts": {
+      "rise": "Nakynutí od posledního odplynění",
+      "riseAxis": "objem ×",
+      "structure": "Struktura lepku",
+      "structureAxis": "pevnost %",
+      "water": "Nasákavost vody",
+      "waterAxis": "% mouky",
+      "gas": "Celkem vytvořený plyn",
+      "gasAxis": "plynový index"
+    }
+  },
+  "bakemyschedule": {
+    "title": "BakeMySchedule",
+    "subtitle": "Zadejte, kolik máte času. Vybereme mouky, které se do něj vejdou, a spočítáme droždí.",
+    "tabs": {
+      "plan": "Naplánovat těsto",
+      "leftovers": "Zbylé těsto"
+    },
+    "timeAvailable": "Váš čas",
+    "rtAfterHint": "Ohřátí / kynutí bochánků před pečením",
+    "whatYouHave": "Co máte doma",
+    "autoHydration": "Hydratace podle mouky (střed jejího rozsahu)",
+    "whenYouStart": "Kdy začínáte",
+    "startAt": "Začátek přípravy těsta",
+    "now": "Teď",
+    "intoFridge": "Do lednice",
+    "outOfFridge": "Z lednice",
+    "readyToBake": "Připraveno k pečení",
+    "readyFrom": "Nakynuto od",
+    "startHint": "Začátek plus všechny hodiny z bloku 01.",
+    "scopeNote": "Počítá se jen s moukami zobrazenými v kalkulátoru (přepnete je na stránce Mouky). Jen přímé těsto, předkvasy porovnáte v BakeLab.",
+    "suitableCount": "{count} z {total} mouk se vejde do tohoto času",
+    "noneSuitable": "Žádná z vašich mouk se do tohoto času nevejde. Důvody najdete níže.",
+    "openInCalculator": "Kalkulátor",
+    "yeastGrams": "Droždí na dávku",
+    "notSuitable": "Nevhodné",
+    "reasons": {
+      "noW": "Výrobce neuvádí W, výdrž proto nejde spočítat. Zrání podle mouky: {hours}. Znáte-li W, doplňte ho na stránce Mouky.",
+      "noTime": "Přidejte nějaký čas na kynutí.",
+      "tooLittleTime": "Příliš málo času, nenakyne ani s {max} % čerstvého droždí.",
+      "underMatured": "W {w} dosáhne jen {maturity} % zralosti, lepek zůstane tuhý a bude se stahovat.",
+      "degraded": "W {w} dosáhne {maturity} % zralosti, lepek se rozpadne dřív, než budete péct.",
+      "hydrationHigh": "{hydration} % vody je víc, než tahle mouka unese (max {max} %).",
+      "hydrationLow": "{hydration} % vody je pod rozsahem této mouky (min {min} %).",
+      "glutenFree": "Bezlepková mouka, model kvašení potřebuje pšeničnou."
+    },
+    "room": "pokoj",
+    "over7days": "7 dní +",
+    "useNow": "upéct hned",
+    "yourDough": "Vaše těsto",
+    "historySoFar": "Co už má za sebou",
+    "rtSoFar": "Hodin při pokojové teplotě",
+    "fridgeSoFar": "Hodin v lednici",
+    "lifeInFridge": "Vydrží v lednici",
+    "lifeAtRoom": "Vydrží v pokoji",
+    "leftoversExplain": "Čas, než struktura lepku klesne pod 60 % nebo těsto překyne. Z lednice ho vyndejte 2–4 h před pečením.",
+    "outlook": "Výhled lepku od teď",
+    "hoursFromNow": "hodin od teď"
+  },
+  "bakemath": {
+    "title": "BakeMath",
+    "subtitle": "Matematika, chemie a fyzika za BakeLab a BakeMySchedule. Každé číslo, které aplikace používá, a odkud pochází.",
+    "example": "Příklad",
+    "bakers": {
+      "title": "Pekařská procenta",
+      "p1": "Každá surovina se vyjadřuje v procentech hmotnosti mouky (mouka = 100 %). Součet všech procent říká, kolik gramů těsta vznikne z jednoho gramu mouky, takže hmotnost mouky plyne z celkového množství těsta, které chcete.",
+      "p2": "Hydratace (H) je voda v % mouky. Předkvasy na součtech nic nemění, jen přesouvají část mouky, vody a droždí do dřívější fáze.",
+      "ex": "4 bochánky × 260 g při 60 % vody, 2,8 % soli, 0,2 % čerstvého droždí → mouka {flour} g, voda {water} g, sůl {salt} g, droždí {yeast} g."
+    },
+    "yeast": {
+      "title": "Druhy droždí",
+      "p1": "Čerstvé droždí má asi 30 % sušiny; aktivní a instantní sušené droždí je vysušené na zhruba 95 %. Aplikace přepočítává obvyklými poměry:",
+      "p2": "Jsou to konvence, ne konstanty: výrobci se liší (Red Star například uvádí záměnu aktivního a instantního 1:1) a JayArr Bread upozorňuje, že univerzální přepočet čerstvého na sušené neexistuje.",
+      "p3": "Uvnitř modelu se všechno droždí počítá jako ekvivalent čerstvého a na konci se převede zpět na váš druh."
+    },
+    "chemistry": {
+      "title": "Chemie kvašení",
+      "p1": "Kvasinky mění cukr na etanol a oxid uhličitý. Z jednoho molu glukózy vzniknou dva moly CO2:",
+      "p2": "Bílá mouka má sama asi {free} % zkvasitelných cukrů. Amylázy pak štěpí poškozený škrob na maltózu: β-amyláza uvolní jednu maltózu (dvě glukózové jednotky) na jeden střih. Mouka v pokusu Hibberda a Parkera měla diastatickou aktivitu 16 mg maltózy na 10 g mouky, tedy asi {amylase} % hmotnosti mouky za hodinu. Tuto rychlost model používá.",
+      "p3": "Když dochází cukr, kvasinky zpomalí (Monodova kinetika). Proto velmi dlouhá těsta s hodně droždím ustrnou a proto trocha cukru nebo sladu urychlí chudé těsto.",
+      "ex": "Každý mililitr CO2 v těstě (27 °C) stojí zhruba {glucose} mg glukózy."
+    },
+    "gas": {
+      "title": "Fyzika plynu",
+      "p1": "Hibberd a Parker (1976) drželi kynoucí těsto ve stálém objemu a měřili potřebný tlak. Po náběhu asi půl hodiny byla rychlost stálá: {rate} µg CO2 za sekundu na gram těsta (2 % droždí, 27 °C).",
+      "p2": "Část CO2 se nejdřív rozpustí ve vodě těsta (Henryho zákon), teprve pak začne nafukovat bubliny. Změřili tento ekvivalentní objem: 0,81 mL na gram těsta. Volný plyn se řídí stavovou rovnicí ideálního plynu:",
+      "ex1": "2 % čerstvého droždí při 27 °C vytvoří {rate} mg CO2 na g těsta za hodinu = {ml} mL/g/h.",
+      "ex2": "Zjednodušeně (bez vzduchových bublinek): než těsto zdvojnásobí objem, musí se rozpustit {dissolved} mL/g a {v0} mL/g musí naplnit bubliny → asi {hours} h plus náběh (časová konstanta ≈ {tau} min). Ve skutečnosti CO2 difunduje i do vzduchových bublinek zachycených při hnětení, takže těsto začne kynout dřív. Model s tím počítá.",
+      "p3": "CO2 je při 4 °C asi {factor}× rozpustnější než při 27 °C, takže studené těsto plyn nasaje a vypadá plošší, a při ohřívání ho zase uvolní. I proto se bochánky po lednici „probudí“."
+    },
+    "temperature": {
+      "title": "Teplota",
+      "p1": "Tvorba plynu se zhruba ztrojnásobí s každými 9 °C (Hamelman). Růst kvasinek se řídí jinou křivkou: modelem kardinálních teplot (Rosso a kol.) s minimem, optimem a maximem změřenými pro S. cerevisiae (Salvadó a kol., 2011).",
+      "colGas": "aktivita plynu vůči 27 °C",
+      "colGrowth": "rychlost růstu v těstě",
+      "p2": "V laboratorním médiu roste S. cerevisiae rychlostí až {medium} h⁻¹; v těstě (nízká aktivita vody, sůl) model v optimu počítá s {dough} h⁻¹. Kolem 4 °C růst ustává, těsto v lednici jen kvasí a skoro se nemnoží.",
+      "p3": "JayArr Bread správně varuje, že pravidlo ×3 na 9 °C není univerzální. Měřte teplotu těsta, ne místnosti. Vstupem modelu je teplota, ve které těsto skutečně je."
+    },
+    "flour": {
+      "title": "Mouka: W, P/L a voda",
+      "p1": "W je energie (10⁻⁴ J) potřebná k nafouknutí plátku těsta do bubliny až do prasknutí na alveografu Chopin. P je houževnatost (výška křivky), L tažnost (délka); P/L je jejich poměr. Francouzské třídy: W < 150 slabá, > 170 standard, 250–300 dobrá, > 350 silná zlepšující (Bordes a kol., podle Oyeyinka a Bassey).",
+      "p2": "Oyeyinka a Bassey (2025) testovali čtyři komerční mouky. Nasákavost šla s P/L (r = 0,94) a jemností mletí a klesala s obsahem lepku (r = −0,92). Samotná bílkovina významná nebyla (r = 0,54). BakeLab proto upravuje nasákavost každé mouky podle jejího P/L:",
+      "p3": "Stejná studie ukazuje, proč aplikace řadí mouky podle W a ne podle bílkovin: dvě mouky s téměř stejnou bílkovinou (12,45 % a 12,75 %) měly W 265 a W 387.",
+      "p4": "Pozor: čtyři mouky jsou malý vzorek, studie ukazuje směr, ne rovnice. Na rozpad má vliv i číslo poklesu (aktivita enzymů), jenže na obalech skoro nebývá, takže se na něj aplikace neptá.",
+      "p5": "Dá se W odhadnout z bílkovin na obalu? Ne spolehlivě. Hrušková a Šmejda (2003) měřili 130 českých vzorků: bílkoviny odrůdových a komerčních mouk byly jen v rozmezí 11,5–12,8 %, ale W od 79 do 287. Ve studii 12 mouk (Best a kol., 2023) souvisel suchý lepek s W jen středně (r = 0,69), vysvětlí tedy zhruba polovinu rozdílů. Rozhoduje i kvalita lepku. Proto aplikace u mouk bez zveřejněného W (třeba Pernerka) žádné číslo nevymýšlí."
+    },
+    "maturity": {
+      "title": "Zrání a rozpad lepku",
+      "p1": "Zatímco těsto odpočívá, proteázy a kyseliny pomalu stříhají lepkovou síť: nejdřív se uvolní (dobře, dá se roztáhnout), později se rozpadá (lepí, trhá se, je ploché). Silnější mouky toho snesou víc. Model sleduje zralost každé části mouky zvlášť:",
+      "p2": "Pod {min} % zralosti je těsto ještě tuhé. Jakmile struktura klesne pod {degraded} %, těsto se považuje za rozpadlé. Křivka tolerance je kalibrovaná tak, aby z modelu vyšla tabulka W, kterou aplikace už používá (2–4 h v pokoji pro W 180 až 48–72 h v chladu pro W 380).",
+      "p3": "Mouka z předkvasu si svou zralost nese s sebou: v 50% bize po 18 h je polovina mouky při míchání finálního těsta už „stará“. Proto se těsta s bigou rychle uvolní a proto přestárlý předkvas těsto zničí."
+    },
+    "model": {
+      "title": "Jak model počítá",
+      "p1": "BakeLab simuluje jeden gram těsta po tříminutových krocích: kvasinky rostou (CTMI), tvoří CO2 (teplota × dávka × cukr), CO2 nejdřív naplní rozpuštěnou zásobu, zbytek je plyn; mouka nasává vodu a zraje; každý předkvas kvasí zvlášť a pak se přimíchá. Vzduchové bublinky zachycené při hnětení slouží jako zárodky: CO2 do nich difunduje, jak roste jeho parciální tlak, takže kynutí začíná pozvolna, ne až po úplném nasycení.",
+      "p2": "Těsto je připravené, jakmile plynový index (volný plyn / výchozí objem těsta) překročí {ready} a lepek je dost zralý. BakeMySchedule a kalkulátor řeší opačnou úlohu: hledají dávku droždí, se kterou plynový index dosáhne {target} přesně na konci vašeho rozvrhu.",
+      "colParam": "Parametr",
+      "colValue": "Hodnota",
+      "colSource": "Původ",
+      "params": {
+        "co2Rate": "Tvorba CO2 (2 % droždí, 27 °C)",
+        "kc": "Rozpustnost CO2 v těstě",
+        "gasTemp": "Tvorba plynu vs. teplota",
+        "cardinal": "Kvasinky T min / opt / max",
+        "muDough": "Rychlost růstu kvasinek v těstě",
+        "yeastCap": "Strop populace kvasinek",
+        "sugar": "Volný cukr + uvolňování amylázou",
+        "tolerance": "Tolerance mouky vs. W",
+        "enzymeQ10": "Q10 enzymů",
+        "plAbsorption": "Vliv P/L na nasákavost",
+        "air": "Vzduch zachycený při hnětení"
+      },
+      "kinds": {
+        "measured": "změřeno (viz zdroje)",
+        "rule": "zavedené pravidlo z praxe",
+        "calibrated": "kalibrováno podle praxe"
+      },
+      "p3": "Kalibrované hodnoty jsou nastavené tak, aby známé rozvrhy vycházely správně (např. 2 h při 24 °C potřebují asi 1,5–2 % čerstvého droždí; 24 h v chladu 0,1–0,2 % instantního). Každou křivku berte jako odhad, skutečné mouky, voda i droždí se liší."
+    },
+    "sources": {
+      "title": "Zdroje",
+      "items": {
+        "hp1976": {
+          "title": "Hibberd & Parker (1976): Gas pressure-volume-time relationships in fermenting doughs I, Cereal Chemistry 53:338",
+          "use": "Rychlost tvorby CO2, náběh, rozpustnost CO2 v těstě, diastatická aktivita."
+        },
+        "oyeyinka2025": {
+          "title": "Oyeyinka & Bassey (2025): Composition, functionality and baking quality of flour from four brands of wheat flour, J. Culinary Sci. & Tech. 23:87",
+          "use": "Korelace W, P/L, nasákavosti a lepku; třídy kvality podle W."
+        },
+        "salvado2011": {
+          "title": "Salvadó a kol. (2011): Temperature adaptation markedly determines evolution within the genus Saccharomyces, Appl. Environ. Microbiol. 77:2292",
+          "use": "Kardinální teploty a μopt S. cerevisiae."
+        },
+        "rosso1993": {
+          "title": "Rosso, Lobry & Flandrois (1993): An unexpected correlation between cardinal temperatures of microbial growth highlighted by a new model, J. Theor. Biol. 162:447",
+          "use": "Model kardinálních teplot (CTMI) pro růst kvasinek."
+        },
+        "hamelman": {
+          "title": "Hamelman: Bread: A Baker's Book of Techniques and Recipes (Wiley; 3. vyd. 2021, ISBN 9781119577515)",
+          "use": "Kvašení se zhruba ztrojnásobí na 9 °C; praxe cílové teploty těsta."
+        },
+        "jayarr": {
+          "title": "JayArr Bread: Fermentation science for bread",
+          "use": "Výhrady: žádné univerzální teplotní pravidlo ani přepočet droždí; měřte teplotu těsta."
+        },
+        "jago1911": {
+          "title": "Jago: The Technology of Bread-Making (1911), HathiTrust",
+          "use": "Klasická příručka o zkoušení mouky, kvašení a reologii těsta."
+        },
+        "hruskova2003": {
+          "title": "Hrušková & Šmejda (2003): Wheat flour dough alveograph characteristics predicted by NIRSystems 6500, Czech J. Food Sci. 21:28",
+          "use": "130 českých vzorků: rozsah bílkovin a W."
+        },
+        "best2023": {
+          "title": "Best et al. (2023): Physicochemical and rheological characteristics of commercial and monovarietal wheat flours from Peru, Foods 12:1789",
+          "use": "Korelace suchého lepku a W u 12 mouk."
+        },
+        "millCaputo": {
+          "title": "Mulino Caputo: produktové stránky",
+          "use": "W, P/L a bílkoviny mouk Caputo v katalogu."
+        },
+        "mill5Stagioni": {
+          "title": "Le 5 Stagioni (Agugiaro & Figna): katalog 2020",
+          "use": "W s tolerancí a P/L. Současný web mlýna W neuvádí, bílkoviny a vaznost má stejné."
+        },
+        "millPerteghella": {
+          "title": "Molino Perteghella: Corona Manitoba",
+          "use": "W 400 ± 10 %, P/L 0,7 ± 0,2, bílkoviny 14,5 % v sušině."
+        },
+        "millPerner": {
+          "title": "Mlýn Perner Svijany: Pernerka extra silná",
+          "use": "Bílkoviny 14 g; W mlýn nezveřejňuje."
+        },
+        "millGoodMills": {
+          "title": "Babiččina volba (GoodMills Česko): Silná mouka",
+          "use": "Lepek v sušině; W mlýn popisuje, ale číslo nezveřejňuje."
+        }
+      }
+    }
   }
 }

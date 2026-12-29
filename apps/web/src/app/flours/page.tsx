@@ -6,6 +6,7 @@ import { FlourItem, PRESET_FLOURS } from '@/types/flour';
 import { fetchFlours, saveFlour, deleteFlour } from '@/services/flour-service';
 import { Search, Plus, Edit2, Trash2, Wheat, Eye, X, Check, ArrowRight, Info } from 'lucide-react';
 import Link from 'next/link';
+import { NumberInput } from '@/components/number-input';
 
 export default function FloursPage() {
   const { t, locale } = useAppLocale();
@@ -132,7 +133,14 @@ export default function FloursPage() {
   };
 
   const getStrengthBadge = (flour: FlourItem) => {
-    if (flour.isGlutenFree || flour.wIndex === null) {
+    if (!flour.isGlutenFree && flour.wIndex === null) {
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border border-[var(--color-border)] text-[var(--color-text-muted)]">
+          {t('calculator.wUnknown')}
+        </span>
+      );
+    }
+    if (flour.isGlutenFree) {
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--color-badge-glutenfree-bg)] text-[var(--color-badge-glutenfree-text)]">
           {t('calculator.glutenFree')}
@@ -227,6 +235,7 @@ export default function FloursPage() {
             { id: 'medium', label: 'W 220–260' },
             { id: 'strong', label: 'W 270–310' },
             { id: 'manitoba', label: 'W 320–380+' },
+            { id: 'unknown', label: t('calculator.wUnknown') },
             { id: 'gluten_free', label: t('flours.strength.gluten_free') },
           ].map(tab => (
             <button
@@ -318,7 +327,7 @@ export default function FloursPage() {
 
                     {/* Elasticity P/L */}
                     <td className="py-3 px-3 text-xs font-mono text-[var(--color-text-main)]">
-                      {flour.elasticityPL || '—'}
+                      {flour.elasticityPL || '-'}
                     </td>
 
                     {/* Protein */}
@@ -424,7 +433,9 @@ export default function FloursPage() {
               <div className="p-2.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
                 <span className="text-[10px] text-[var(--color-text-muted)] block font-semibold">{t('flours.detail.strength')}</span>
                 <span className="font-mono font-bold text-sm text-[var(--color-text-main)]">
-                  {detailModalFlour.wIndex ? `W ${detailModalFlour.wIndex}` : t('calculator.glutenFree')}
+                  {detailModalFlour.isGlutenFree
+                    ? t('calculator.glutenFree')
+                    : detailModalFlour.wIndex ? `W ${detailModalFlour.wIndex}` : t('calculator.wUnknown')}
                 </span>
               </div>
               <div className="p-2.5 rounded-xl bg-[var(--color-surface-subtle)] border border-[var(--color-border)]">
@@ -573,14 +584,13 @@ export default function FloursPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('flours.modal.protein')} *
                   </label>
-                  <input
-                    type="number"
-                    step={0.1}
+                  <NumberInput
                     min={1}
                     max={25}
+                    step={0.1}
                     required
                     value={formProtein}
-                    onChange={e => setFormProtein(Number(e.target.value))}
+                    onChange={setFormProtein}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -604,12 +614,11 @@ export default function FloursPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     Min. hydratace (%)
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={40}
                     max={100}
                     value={formMinHydration}
-                    onChange={e => setFormMinHydration(Number(e.target.value))}
+                    onChange={setFormMinHydration}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -618,12 +627,11 @@ export default function FloursPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     Max. hydratace (%)
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={40}
                     max={100}
                     value={formMaxHydration}
-                    onChange={e => setFormMaxHydration(Number(e.target.value))}
+                    onChange={setFormMaxHydration}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -663,6 +671,7 @@ export default function FloursPage() {
                   {[
                     { id: 'neapolitan', label: `🍕 ${t('calculator.presets.neapolitan')}` },
                     { id: 'contemporary', label: `☁️ ${t('calculator.presets.contemporary')}` },
+                    { id: 'new_york', label: `🗽 ${t('calculator.presets.new_york')}` },
                     { id: 'roman_pan', label: `🥖 ${t('calculator.presets.roman_pan')}` },
                     { id: 'gluten_free', label: `🌾 ${t('calculator.presets.gluten_free')}` },
                     { id: 'quick_direct', label: `⚡ ${t('calculator.presets.quick_direct')}` },

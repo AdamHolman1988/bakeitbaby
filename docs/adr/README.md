@@ -9,3 +9,4 @@
 | [ADR 0005](0005-internationalization-strategy.md) | Frontend and Backend Internationalization (i18n) Strategy | Accepted | 2026-10-11 | adamu, Antigravity |
 | [ADR 0006](0006-postgresql-data-model-and-persistence.md) | PostgreSQL Data Model, Entities and Migrations | Accepted | 2026-10-11 | adamu, Antigravity |
 | [ADR 0007](0007-testing-strategy-and-ci-cd.md) | Testing Strategy and CI/CD Pipeline | Accepted | 2026-10-11 | adamu, Antigravity |
+| [ADR 0008](0008-fermentation-model-and-bake-tools.md) | Shared Fermentation Model for BakeLab, BakeMySchedule and the Calculator | Accepted | 2026-10-25 | adamu, Claude |

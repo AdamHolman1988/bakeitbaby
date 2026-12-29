@@ -4,10 +4,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAppLocale } from '@/context/locale-context';
-import { Calculator, ChefHat, BookOpen, Wheat, Menu, X } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { LanguageSwitcher } from '@/components/language-switcher';
-import { SettingsModal } from '@/components/settings-modal';
+import { Calculator, ChefHat, BookOpen, Soup, Wheat, FlaskConical, Timer, Sigma, Menu, X } from 'lucide-react';
+import { HeaderControls } from '@/components/header-controls';
 
 export function Sidebar() {
   const { t } = useAppLocale();
@@ -34,10 +32,34 @@ export function Sidebar() {
       active: pathname.startsWith('/recipes'),
     },
     {
+      href: '/sauces',
+      label: t('nav.sauces'),
+      icon: Soup,
+      active: pathname.startsWith('/sauces'),
+    },
+    {
       href: '/flours',
       label: t('nav.flours'),
       icon: Wheat,
       active: pathname.startsWith('/flours'),
+    },
+    {
+      href: '/bakemyschedule',
+      label: t('nav.bakemyschedule'),
+      icon: Timer,
+      active: pathname.startsWith('/bakemyschedule'),
+    },
+    {
+      href: '/bakelab',
+      label: t('nav.bakelab'),
+      icon: FlaskConical,
+      active: pathname.startsWith('/bakelab'),
+    },
+    {
+      href: '/bakemath',
+      label: t('nav.bakemath'),
+      icon: Sigma,
+      active: pathname.startsWith('/bakemath'),
     },
   ];
 
@@ -57,9 +79,7 @@ export function Sidebar() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
-          <LanguageSwitcher />
-          <SettingsModal />
+          <HeaderControls />
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -93,8 +113,11 @@ export function Sidebar() {
               alt="BakeItBaby Pizza"
               className="w-10 h-10 object-contain select-none drop-shadow-sm transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3"
             />
-            <span className="font-black text-2xl tracking-tight font-[family-name:var(--font-outfit)] text-[var(--color-text-main)]">
-              BakeIt<span className="text-[var(--color-primary)]">Baby</span>
+            <span className="flex flex-col leading-none">
+              <span className="font-black text-2xl tracking-tight font-[family-name:var(--font-outfit)] text-[var(--color-text-main)]">
+                BakeIt<span className="text-[var(--color-primary)]">Baby</span>
+              </span>
+              <span className="mt-1 text-[10px] font-mono text-[var(--color-text-subtle)]">v1.2.0</span>
             </span>
           </Link>
           <button
@@ -128,15 +151,6 @@ export function Sidebar() {
           })}
         </nav>
 
-        {/* Footer controls */}
-        <div className="p-4 border-t border-[var(--color-border)] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <LanguageSwitcher />
-            <SettingsModal />
-          </div>
-          <span className="text-[11px] font-mono text-[var(--color-text-subtle)]">v1.2.0</span>
-        </div>
       </aside>
     </>
   );

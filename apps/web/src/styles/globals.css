@@ -36,6 +36,12 @@
     --color-badge-manitoba-text: #166534;
     --color-badge-glutenfree-bg: #E0E7FF;
     --color-badge-glutenfree-text: #3730A3;
+
+    --color-chart-1: #D84A1B;
+    --color-chart-2: #2B6149;
+    --color-chart-3: #2F5DA8;
+    --color-chart-grid: #ECE6DA;
+    --color-chart-fridge: #E3EEF9;
   }
 
   .dark {
@@ -73,6 +79,12 @@
     --color-badge-manitoba-text: #86EFAC;
     --color-badge-glutenfree-bg: #1E1B4B;
     --color-badge-glutenfree-text: #A5B4FC;
+
+    --color-chart-1: #E8744A;
+    --color-chart-2: #74A98A;
+    --color-chart-3: #82A8E6;
+    --color-chart-grid: #243042;
+    --color-chart-fridge: #1A2A3E;
   }
 
   body {

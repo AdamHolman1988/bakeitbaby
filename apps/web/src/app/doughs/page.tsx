@@ -6,6 +6,7 @@ import { DoughItem, PRESET_DOUGHS } from '@/types/dough';
 import { fetchDoughs, saveDough, deleteDough } from '@/services/dough-service';
 import { Search, Plus, Edit2, Trash2, Calculator, ChevronDown, ChevronUp, ChefHat } from 'lucide-react';
 import Link from 'next/link';
+import { NumberInput } from '@/components/number-input';
 
 export default function DoughsPage() {
   const { t, locale } = useAppLocale();
@@ -60,6 +61,8 @@ export default function DoughsPage() {
         setFormBalls(Number(p.get('pizzas')) || 4);
         setFormWeight(Number(p.get('weight')) || 260);
         setFormSalt(Number(p.get('salt')) || 2.8);
+        setFormYeast(Number(p.get('yeast')) || 0.15);
+        setFormYeastType(p.get('yeastType') || 'fresh');
         setFormOil(Number(p.get('oil')) || 0);
         setFormSugar(Number(p.get('sugar')) || 0);
         setFormRt(Number(p.get('rt')) || 8);
@@ -199,6 +202,7 @@ export default function DoughsPage() {
             { id: 'all', label: t('doughs.style.all') },
             { id: 'neapolitan', label: t('doughs.style.neapolitan') },
             { id: 'canotto', label: t('doughs.style.canotto') },
+            { id: 'new_york', label: t('doughs.style.new_york') },
             { id: 'roman_crispy', label: t('doughs.style.roman_crispy') },
             { id: 'glutenfree', label: t('doughs.style.glutenfree') },
           ].map(tab => (
@@ -400,6 +404,7 @@ export default function DoughsPage() {
                   >
                     <option value="neapolitan">{t('doughs.style.neapolitan')}</option>
                     <option value="canotto">{t('doughs.style.canotto')}</option>
+                    <option value="new_york">{t('doughs.style.new_york')}</option>
                     <option value="roman_crispy">{t('doughs.style.roman_crispy')}</option>
                     <option value="glutenfree">{t('doughs.style.glutenfree')}</option>
                     <option value="focaccia">{t('doughs.style.focaccia')}</option>
@@ -427,12 +432,11 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('calculator.hydration')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={40}
                     max={100}
                     value={formHydration}
-                    onChange={e => setFormHydration(Number(e.target.value))}
+                    onChange={setFormHydration}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -440,12 +444,11 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('doughs.form.balls')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={1}
                     max={50}
                     value={formBalls}
-                    onChange={e => setFormBalls(Number(e.target.value))}
+                    onChange={setFormBalls}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -453,12 +456,11 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('calculator.ballWeight')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
                     min={50}
                     max={1000}
                     value={formWeight}
-                    onChange={e => setFormWeight(Number(e.target.value))}
+                    onChange={setFormWeight}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -469,11 +471,12 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('calculator.saltPercentage')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={10}
                     step={0.1}
                     value={formSalt}
-                    onChange={e => setFormSalt(Number(e.target.value))}
+                    onChange={setFormSalt}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -481,10 +484,11 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('doughs.form.rt')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={168}
                     value={formRt}
-                    onChange={e => setFormRt(Number(e.target.value))}
+                    onChange={setFormRt}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
@@ -492,10 +496,11 @@ export default function DoughsPage() {
                   <label className="block font-semibold text-[var(--color-text-main)] mb-1">
                     {t('doughs.form.ct')}
                   </label>
-                  <input
-                    type="number"
+                  <NumberInput
+                    min={0}
+                    max={168}
                     value={formCt}
-                    onChange={e => setFormCt(Number(e.target.value))}
+                    onChange={setFormCt}
                     className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text-main)] font-mono"
                   />
                 </div>
